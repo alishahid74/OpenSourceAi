@@ -43,7 +43,28 @@ const LICENSES = ["permissive", "copyleft", "restricted-open-weight", "non-comme
 const HARDWARE = ["cpu", "laptop", "gpu", "datacenter", "n/a", "unknown"];
 const SOURCES = ["curated", "huggingface", "github"];
 
-const catLabel = (c) => (CATEGORIES[c] ? t(`cat.${c}`) : c);
+// The row under the search box. A quick filter covers one or more categories; every other category is under "More".
+// "code" also takes coding models filed as chat models, by the same rule as the finder's "Help with code".
+const QUICK = [
+  { id: "", label: "quick.all" },
+  { id: "llm" },
+  { id: "code", label: "quick.code", cats: ["code-llm"], extra: (e) => /coder|codestral|starcoder/i.test(e.name) || ["Aider", "OpenHands"].includes(e.name) },
+  { id: "images", label: "quick.images", cats: ["image-gen", "vision-language", "vision"] },
+  { id: "audio", label: "quick.audio", cats: ["speech-to-text", "text-to-speech", "audio-music"] },
+];
+const QUICK_SETS = Object.fromEntries(QUICK.filter((q) => q.cats).map((q) => [q.id, q]));
+
+function catLabel(c) {
+  if (CATEGORIES[c]) return t(`cat.${c}`);
+  const q = QUICK.find((x) => x.id === c);
+  return q ? t(q.label || `cat.${q.id}`) : c;
+}
+
+function inCat(e, c) {
+  const q = QUICK_SETS[c];
+  if (!q) return e._cats.includes(c);
+  return q.cats.some((k) => e._cats.includes(k)) || (q.extra && q.extra(e));
+}
 const licLabel = (l) => t(`lic.${LICENSES.includes(l) ? l : "custom"}`);
 
 const PAGE = 60;
@@ -90,7 +111,7 @@ function filtered() {
   const toks = tokens(state.q);
   const out = [];
   for (const e of items) {
-    if (state.cat && !e._cats.includes(state.cat)) continue;
+    if (state.cat && !inCat(e, state.cat)) continue;
     if (state.lic.size && !state.lic.has(e.license_type)) continue;
     if (state.hw.size && !state.hw.has(e.hardware)) continue;
     if (state.src.size && !state.src.has(e.source)) continue;
@@ -121,14 +142,6 @@ function filtered() {
 const ICON_EXT = '<svg class="ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const FIT_MARK = { good: "✓", slow: "!", no: "✕" };
 
-function fitBadge(fit) {
-  return `<span class="badge fit-${fit.level}" title="${esc(t("fit.title", { size: fit.size, pc: pcSummary() }))}"><span class="mark" aria-hidden="true">${FIT_MARK[fit.level]}</span>${esc(fit.text)}<span class="badge-sub">${esc(fit.size)}</span></span>`;
-}
-
-function licBadge(e) {
-  return `<span class="badge lic lic-${esc(e.license_type)}" title="${esc(t("cmp.license"))}: ${esc(e.license)}">${esc(licLabel(e.license_type))}</span><span class="lic-id" dir="ltr">${esc(e.license)}</span>`;
-}
-
 // Reasons shown under the finder's picks; each one comes straight from the entry's data.
 function pickReasons(e) {
   const out = [];
@@ -140,6 +153,12 @@ function pickReasons(e) {
   return out;
 }
 
+// First letter or digit of the name, for the square shown in place of a logo.
+function initial(name) {
+  const ch = [...String(name)].find((c) => /[\p{L}\p{N}]/u.test(c));
+  return ch ? ch.toLocaleUpperCase(LANG) : "•";
+}
+
 function card(e, { withCompare = true, reasons = null } = {}) {
   const fit = fitFor(e);
   const curated = e.source === "curated";
@@ -148,25 +167,32 @@ function card(e, { withCompare = true, reasons = null } = {}) {
   const desc = e.description
     ? `<p class="desc" dir="auto">${esc(e.description)}</p>`
     : `<p class="desc none" dir="auto">${esc((e.tasks || []).slice(0, 4).join(", ") || t("card.noDesc"))}</p>`;
-  const hw = !fit && HARDWARE.includes(e.hardware) && !["unknown", "n/a"].includes(e.hardware)
-    ? `<span class="badge plain">${esc(t(`hw.${e.hardware}`))}</span>` : "";
-  const meta = [esc(e.org), e.country ? esc(e.country) : "", CATEGORIES[e.category] ? esc(catLabel(e.category)) : ""].filter(Boolean);
+  const meta = [
+    curated ? `<span class="curated-label" title="${esc(t("src.curated.help"))}"><span aria-hidden="true">✓</span> ${esc(t("card.pickTitle"))}</span>` : "",
+    `<bdi>${esc(e.org)}</bdi>`, e.country ? esc(e.country) : "", pop,
+  ].filter(Boolean);
+  const rows = [];
+  if (CATEGORIES[e.category]) rows.push([t("cmp.category"), esc(catLabel(e.category))]);
+  rows.push([t("cmp.license"), `<span class="lic lic-${esc(e.license_type)}">${esc(licLabel(e.license_type))}</span> <span class="lic-id" dir="ltr">(${esc(e.license)})</span>`]);
+  if (fit) rows.push([t("cmp.yourPc"), `<span class="fit fit-${fit.level}" title="${esc(t("fit.title", { size: fit.size, pc: pcSummary() }))}"><span class="mark" aria-hidden="true">${FIT_MARK[fit.level]}</span> ${esc(fit.text)}</span> <span class="fit-size">· ${esc(fit.size)}</span>`]);
+  else if (HARDWARE.includes(e.hardware) && !["unknown", "n/a"].includes(e.hardware)) rows.push([t("side.runsOn"), esc(t(`hw.${e.hardware}`))]);
   const checked = compare.has(e._i) ? "checked" : "";
   return `<article class="card${curated ? " curated" : ""}">
-    <div class="card-head">
-      <h3 class="card-title"><a href="${esc(e.url)}" target="_blank" rel="noopener"><bdi>${esc(e.name)}</bdi>${ICON_EXT}<span class="sr-only"> (${esc(t("newTab"))})</span></a></h3>
-      ${curated ? `<span class="curated-label" title="${esc(t("src.curated.help"))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>${esc(t("card.pickTitle"))}</span>` : ""}
-    </div>
-    <p class="card-meta">${meta.join('<span aria-hidden="true"> · </span>')}</p>
-    ${desc}
-    <div class="facts">${licBadge(e)}${fit ? fitBadge(fit) : hw}</div>
-    ${reasons && reasons.length ? `<ul class="reasons" aria-label="${esc(t("why.title"))}">${reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
-    <div class="card-foot">
-      <span class="pop">${pop}</span>
-      <div class="card-actions">
-        <button type="button" class="btn small howto-btn" data-howto="${e._i}">${esc(t("card.howto"))}</button>
-        ${withCompare ? `<label class="cmp"><input type="checkbox" data-cmp="${e._i}" ${checked}><span>${esc(t("compare.check"))}</span><span class="sr-only"> ${esc(e.name)}</span></label>` : ""}
+    <div class="card-top">
+      <span class="avatar" aria-hidden="true">${esc(initial(e.name))}</span>
+      <div class="card-id">
+        <h3 class="card-title"><a href="${esc(e.url)}" target="_blank" rel="noopener"><bdi>${esc(e.name)}</bdi>${ICON_EXT}<span class="sr-only"> (${esc(t("newTab"))})</span></a></h3>
+        <p class="card-meta">${meta.join('<span aria-hidden="true"> · </span>')}</p>
       </div>
+    </div>
+    ${desc}
+    <div class="card-body">
+      <dl class="facts">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join("")}</dl>
+      ${reasons && reasons.length ? `<ul class="reasons" aria-label="${esc(t("why.title"))}">${reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
+    </div>
+    <div class="card-foot">
+      <button type="button" class="link-btn howto-btn" data-howto="${e._i}">${esc(t("card.howto"))}<span class="sr-only"> ${esc(e.name)}</span></button>
+      ${withCompare ? `<label class="cmp"><input type="checkbox" data-cmp="${e._i}" ${checked}><span>${esc(t("compare.check"))}</span><span class="sr-only"> ${esc(e.name)}</span></label>` : ""}
     </div>
   </article>`;
 }
@@ -319,7 +345,7 @@ const FINDER = {
     { id: "yes" },
   ],
 };
-const finder = { task: "chat", hw: 1, biz: "no" };
+const finder = { task: "chat", hw: 1, biz: "no", touched: false };
 
 // ---- will it run on my computer? ----
 
@@ -442,7 +468,7 @@ function renderFinder() {
   $("fAll").hidden = list.length <= 3;
   // The closed panel shows the current answers, so people see what the picks are based on.
   const hw = preset === null ? t("finder.myComputer") : t(`hwq.${preset}`);
-  $("finderHint").textContent = $("finder").open ? t("finder.hint") : [t(`task.${finder.task}`), hw, t(`biz.${finder.biz}`)].join(" · ");
+  $("finderHint").textContent = $("finder").open || !finder.touched ? t("finder.hint") : [t(`task.${finder.task}`), hw, t(`biz.${finder.biz}`)].join(" · ");
 }
 
 function finderToFilters() {
@@ -467,7 +493,16 @@ function render() {
   $("more").hidden = list.length <= state.shown;
   $("more").textContent = t("more", { n: list.length - state.shown });
   $("empty").hidden = list.length > 0;
-  for (const btn of $("categoryList").querySelectorAll("[data-cat]")) btn.setAttribute("aria-pressed", String(btn.dataset.cat === state.cat));
+  for (const btn of document.querySelectorAll("#categoryList [data-cat], #quickTabs [data-cat], #quickPanel [data-cat]")) btn.setAttribute("aria-pressed", String(btn.dataset.cat === state.cat));
+  // A category picked under "More" is named on the button, so the row always shows what's selected.
+  const inMore = state.cat && !QUICK.some((q) => q.id === state.cat);
+  $("quickMoreBtn").classList.toggle("is-active", Boolean(inMore));
+  $("quickMoreText").textContent = inMore ? catLabel(state.cat) : t("quick.more");
+  const n = { cat: state.cat ? 1 : 0, lic: state.lic.size, hw: state.hw.size, country: state.country ? 1 : 0, src: state.src.size };
+  for (const d of document.querySelectorAll(".filters details[data-group]")) {
+    const k = n[d.dataset.group];
+    d.querySelector(".fsum-n").textContent = k ? ` (${num(k)})` : "";
+  }
   renderActive();
   $("filtersApply").textContent = t("filters.apply", { n: list.length });
   saveHash();
@@ -528,6 +563,11 @@ function countBy(fn) {
 // Draws the category chips and sidebar options; runs again when the language changes.
 function buildFilters() {
   const catCounts = countBy((e) => e._cats);
+  $("quickTabs").innerHTML = QUICK.map((q) => `<button type="button" class="quick-tab" data-cat="${q.id}" aria-pressed="false">${esc(catLabel(q.id))}</button>`).join("");
+  $("quickPanel").innerHTML = CATEGORY_GROUPS.map(([g, cats]) => {
+    const rows = cats.filter((k) => catCounts[k]).map((k) => `<button type="button" class="quick-item" data-cat="${k}" aria-pressed="false"><span>${esc(catLabel(k))}</span><span class="n">${compact(catCounts[k])}</span></button>`).join("");
+    return rows ? `<div class="quick-group"><span class="catgroup-title">${esc(t(`grp.${g}`))}</span>${rows}</div>` : "";
+  }).join("");
   const catBtn = (k, label, n) => `<button type="button" class="cat" data-cat="${k}" aria-pressed="false"><span>${esc(label)}</span><span class="n">${compact(n)}</span></button>`;
   $("categoryList").innerHTML = catBtn("", t("side.allTasks"), items.length) + CATEGORY_GROUPS.map(([g, cats]) => {
     const rows = cats.filter((k) => catCounts[k]).map((k) => catBtn(k, catLabel(k), catCounts[k])).join("");
@@ -631,7 +671,7 @@ function setPanelOpen(open) {
   // While open it acts as a dialog: the rest of the page is out of reach.
   if (open) { panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "true"); }
   else { panel.removeAttribute("role"); panel.removeAttribute("aria-modal"); }
-  for (const el of document.querySelectorAll(".site-header, .intro, .results-col, .site-footer, .foot, .skip, #compareBar")) el.inert = open;
+  for (const el of document.querySelectorAll(".site-header, .intro, .finder-wrap, .results-col, .site-footer, .foot, .skip, #compareBar")) el.inert = open;
   document.body.classList.toggle("panel-open", open);
 }
 
@@ -727,6 +767,26 @@ function wire() {
   $("compareOpen").addEventListener("click", openCompare);
   $("compareClose").addEventListener("click", () => $("compareDialog").close());
   $("compareDialog").addEventListener("click", (ev) => { if (ev.target === ev.currentTarget) ev.currentTarget.close(); });
+  const pickCat = (ev) => {
+    const b = ev.target.closest("[data-cat]");
+    if (!b) return;
+    state.cat = b.dataset.cat === state.cat && b.dataset.cat ? "" : b.dataset.cat;
+    $("quickMore").open = false;
+    rerender();
+  };
+  $("quickTabs").addEventListener("click", pickCat);
+  $("quickPanel").addEventListener("click", (ev) => { pickCat(ev); if (ev.target.closest("[data-cat]")) $("quickMoreBtn").focus(); });
+  // The "More" menu closes on Escape or a click elsewhere.
+  document.addEventListener("click", (ev) => { if ($("quickMore").open && !$("quickMore").contains(ev.target)) $("quickMore").open = false; });
+  $("quickMore").addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && $("quickMore").open) { ev.preventDefault(); $("quickMore").open = false; $("quickMoreBtn").focus(); }
+  });
+  $("pcEdit").addEventListener("click", () => {
+    if ($("filters").classList.contains("open")) closePanel(true);
+    openFinder();
+    $("specs").open = true;
+    $("pcRam").focus();
+  });
   $("categoryList").addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-cat]");
     if (!b) return;
@@ -754,6 +814,7 @@ function wire() {
     const pill = ev.target.closest(".pill[data-key]");
     if (pill) {
       const { key, val } = pill.dataset;
+      finder.touched = true;
       if (key === "hw") {
         const o = FINDER.hw[+val];
         Object.assign(pc, { ram: o.ram, vram: o.vram, mac: false });
