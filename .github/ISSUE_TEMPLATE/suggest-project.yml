@@ -1,0 +1,92 @@
+name: Suggest a project
+description: Add an open-source AI model, tool or dataset to the catalog.
+title: "Suggest: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping the catalog grow! Every entry needs a declared open license,
+        see [the rules](https://github.com/alishahid74/OpenSourceAi#rules-for-what-counts-as-open-source).
+  - type: input
+    id: name
+    attributes:
+      label: Name
+      placeholder: e.g. Whisper
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Official link
+      description: The project's own GitHub repository or Hugging Face page.
+      placeholder: https://github.com/...
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: License
+      description: As written in the project's LICENSE file.
+      placeholder: e.g. MIT, Apache-2.0, Llama 3 Community License
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: What does it do?
+      options:
+        - Chat & text
+        - Code models
+        - Chat about images
+        - Vision
+        - Make images
+        - Make video
+        - Speech to text
+        - Text to speech
+        - Music & audio
+        - Translation
+        - Search & embeddings
+        - Read documents (OCR)
+        - Agents & RAG
+        - Research assistants
+        - Cybersecurity
+        - Run AI locally
+        - Apps & interfaces
+        - Vector databases
+        - Fine-tuning
+        - Frameworks
+        - Text analysis
+        - Science
+        - Robotics
+        - Datasets
+        - Something else
+    validations:
+      required: true
+  - type: dropdown
+    id: hardware
+    attributes:
+      label: What computer does it need?
+      options:
+        - Any computer
+        - A laptop with 8–16 GB of memory
+        - A graphics card
+        - A server or the cloud
+        - Not sure / depends on the model
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe it in a sentence or two
+      description: What it does, in everyday words.
+    validations:
+      required: true
+  - type: dropdown
+    id: relation
+    attributes:
+      label: Are you part of the project?
+      options:
+        - "No, I just use it or like it"
+        - "Yes, I work on it"
+    validations:
+      required: true

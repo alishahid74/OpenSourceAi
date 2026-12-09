@@ -98,7 +98,7 @@ def footer():
       <div class="foot-col">
         <h2 data-i18n="foot.project">Project</h2>
         <a href="{GITHUB}" data-i18n="foot.code">Source code on GitHub</a>
-        <a href="{GITHUB}/issues/new?title=Suggest%20a%20project" data-i18n="foot.suggest">Suggest a project</a>
+        <a href="{GITHUB}/issues/new?template=suggest-project.yml" data-i18n="foot.suggest">Suggest a project</a>
         <a href="{GITHUB}/issues/new" data-i18n="foot.report">Report a problem</a>
       </div>
     </div>

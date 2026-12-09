@@ -485,7 +485,14 @@ function syncControls() {
   }
 }
 
+// Filters live in the hash (#q=...), but shared links often use ?q=... instead, so both are read.
+const FILTER_KEYS = ["q", "cat", "lic", "hw", "src", "country", "sort"];
+
 function saveHash() {
+  // Drop filters that came in the ?query, so the hash is the only copy and clearing a filter sticks.
+  const search = new URLSearchParams(location.search);
+  FILTER_KEYS.forEach((k) => search.delete(k));
+  const rest = search.toString() ? "?" + search : "";
   const p = new URLSearchParams();
   if (state.q) p.set("q", state.q);
   if (state.cat) p.set("cat", state.cat);
@@ -495,11 +502,12 @@ function saveHash() {
   if (state.country) p.set("country", state.country);
   if (state.sort !== "recommended") p.set("sort", state.sort);
   const h = p.toString();
-  try { history.replaceState(null, "", h ? "#" + h : location.pathname + location.search); } catch { /* some embeds refuse URL changes */ }
+  try { history.replaceState(null, "", location.pathname + rest + (h ? "#" + h : "")); } catch { /* some embeds refuse URL changes */ }
 }
 
 function loadHash() {
-  const p = new URLSearchParams(location.hash.slice(1));
+  const query = new URLSearchParams(location.search);
+  const p = new URLSearchParams(location.hash.slice(1) || (FILTER_KEYS.some((k) => query.has(k)) ? location.search : ""));
   const set = (k) => new Set((p.get(k) || "").split(",").filter(Boolean));
   state.q = p.get("q") || "";
   state.cat = p.get("cat") || "";
