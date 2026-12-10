@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap">
-  <link rel="stylesheet" href="style.css?v=08d72d090f">
+  <link rel="stylesheet" href="style.css?v=7aa4f2f275">
   <!-- site-meta -->
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -49,125 +49,167 @@
     </div>
   </header>
   <!-- /site-header -->
-  <header class="top hero">
-    <div class="wrap">
-      <h1 data-i18n="tagline">Find the right open-source AI for your task, your computer and your license needs.</h1>
-      <p class="hero-sub" data-i18n="hero.sub"></p>
-      <div class="hero-actions">
-        <a class="btn primary" href="#finder" data-i18n="hero.find">Find my AI</a>
-        <a class="btn ghost" href="chat.html" data-page="chat.html" data-i18n="nav.chat">Chat with AI, free</a>
+  <header class="intro">
+    <div class="wrap intro-inner">
+      <h1 data-i18n="intro.title">Find the right AI for your next task.</h1>
+      <p class="intro-sub" data-i18n="intro.sub">Explore open models and tools by task, hardware and license.</p>
+      <form class="search" role="search" id="searchForm">
+        <label class="sr-only" for="q" data-i18n="search.label">Search the catalog</label>
+        <div class="search-field">
+          <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="q" type="search" data-i18n-placeholder="searchPlaceholder" placeholder="Search: transcribe audio, chat in Arabic, remove background, Llama…" autocomplete="off" enterkeyhint="search">
+        </div>
+        <button type="submit" class="btn primary search-btn" data-i18n="search">Search</button>
+      </form>
+      <div class="quick" role="group" data-i18n-aria="side.task" aria-label="Task">
+        <div class="quick-tabs" id="quickTabs"></div>
+        <details class="quick-more" id="quickMore">
+          <summary class="quick-tab" id="quickMoreBtn"><span id="quickMoreText" data-i18n="quick.more">More</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+          <div class="quick-panel" id="quickPanel"></div>
+        </details>
       </div>
-      <p class="counts" id="counts" data-i18n="loading">Loading catalog…</p>
-      <div class="home-cards">
-        <a class="home-card" href="chat.html" data-page="chat.html"><b data-i18n="nav.chat">Chat with AI, free</b><span data-i18n="home.chat"></span></a>
-        <a class="home-card" href="tree.html" data-page="tree.html"><b data-i18n="nav.tree">Family tree of open AI</b><span data-i18n="home.tree"></span></a>
-        <a class="home-card" href="menu.html" data-page="menu.html"><b data-i18n="nav.menu">Your computer's AI menu</b><span data-i18n="home.menu"></span></a>
-      </div>
-      <div class="searchrow">
-        <input id="q" type="search" data-i18n-placeholder="searchPlaceholder" data-i18n-aria="search" placeholder="Search: transcribe audio, chat in Arabic, remove background, Llama…" autocomplete="off" aria-label="Search">
-        <button id="toggleFilters" class="ghost only-mobile" aria-expanded="false" aria-controls="filters" data-i18n="filters">Filters</button>
-      </div>
-      <div class="chips" id="categoryChips" role="group" data-i18n-aria="finder.q1" aria-label="What do you want to do?"></div>
     </div>
   </header>
 
-  <div class="wrap layout" id="main">
-    <aside id="filters" class="filters">
-      <section>
-        <h2 data-i18n="side.computer">Your computer</h2>
-        <label class="opt"><input type="checkbox" id="fitsOnly">
-          <span><span data-i18n="side.hideTooBig">Hide what's too big</span><small id="pcSummary"></small></span></label>
-      </section>
-      <section>
-        <h2 data-i18n="side.license">License</h2>
-        <div id="licenseFilter"></div>
-      </section>
-      <section>
-        <h2 data-i18n="side.runsOn">Runs on</h2>
-        <div id="hardwareFilter"></div>
-      </section>
-      <section>
-        <h2 data-i18n="side.from">From</h2>
-        <select id="country" data-i18n-aria="cmp.country" aria-label="Country"></select>
-      </section>
-      <section>
-        <h2 data-i18n="side.source">Source</h2>
-        <div id="sourceFilter"></div>
-      </section>
-      <button id="reset" class="ghost" data-i18n="side.reset">Clear all filters</button>
-    </aside>
-
-    <main>
-      <section class="finder" id="finder" aria-labelledby="finderTitle">
-        <h2 id="finderTitle" data-i18n="finder.title">Help me choose</h2>
-        <div class="finder-q">
-          <span class="qlabel" data-i18n="finder.q1">1. What do you want to do?</span>
-          <div class="pills" id="fTask" role="group" data-i18n-aria="finder.q1" aria-label="What do you want to do?"></div>
-        </div>
-        <div class="finder-q">
-          <span class="qlabel" data-i18n="finder.q2">2. What computer will you use?</span>
-          <div class="pills" id="fHw" role="group" data-i18n-aria="finder.q2" aria-label="What computer will you use?"></div>
-          <details class="specs" id="specs">
-            <summary data-i18n="specs.summary">Set my exact computer</summary>
-            <div class="specs-row">
-              <label><span data-i18n="specs.ram">Memory (RAM)</span>
-                <select id="pcRam">
-                  <option value="4">4 GB</option><option value="8">8 GB</option><option value="16">16 GB</option>
-                  <option value="32">32 GB</option><option value="64">64 GB</option><option value="128">128 GB</option>
-                </select>
-              </label>
-              <label><span data-i18n="specs.vram">Graphics card memory</span>
-                <select id="pcVram">
-                  <option value="0">No graphics card</option><option value="4">4 GB</option><option value="6">6 GB</option>
-                  <option value="8">8 GB</option><option value="12">12 GB</option><option value="16">16 GB</option>
-                  <option value="24">24 GB</option><option value="48">48 GB</option><option value="80">80 GB or more</option>
-                </select>
-              </label>
-              <label class="opt"><input type="checkbox" id="pcMac"> <span data-i18n="specs.mac">Mac with Apple chip (M1 or newer)</span></label>
-            </div>
-            <p class="specs-help" data-i18n="specs.help">Windows: Settings → System → About shows your RAM; Task Manager → Performance → GPU shows "Dedicated GPU memory". Mac: Apple menu → About This Mac.</p>
-          </details>
-        </div>
-        <div class="finder-q">
-          <span class="qlabel" data-i18n="finder.q3">3. Is it for a business?</span>
-          <div class="pills" id="fBiz" role="group" data-i18n-aria="finder.q3" aria-label="Is it for a business?"></div>
+  <div class="wrap finder-wrap">
+    <details class="finder" id="finder">
+      <summary>
+        <span class="finder-sum-text">
+          <span class="finder-title" data-i18n="finder.lead">Need a starting point?</span>
+          <span class="finder-hint" id="finderHint" data-i18n="finder.hint">Answer three questions for up to three suggestions.</span>
+        </span>
+        <span class="finder-btn" id="finderTitle"><span data-i18n="finder.title">Help me choose</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </summary>
+      <div class="finder-body">
+        <div class="finder-qs">
+          <div class="finder-q">
+            <span class="qlabel" id="q1Label" data-i18n="finder.q1">1. What do you want to do?</span>
+            <div class="pills" id="fTask" role="group" aria-labelledby="q1Label"></div>
+          </div>
+          <div class="finder-q">
+            <span class="qlabel" id="q2Label" data-i18n="finder.q2">2. What computer will you use?</span>
+            <div class="pills" id="fHw" role="group" aria-labelledby="q2Label"></div>
+            <details class="specs" id="specs">
+              <summary data-i18n="specs.summary">Set my exact computer</summary>
+              <div class="specs-row">
+                <label><span data-i18n="specs.ram">Memory (RAM)</span>
+                  <select id="pcRam">
+                    <option value="4">4 GB</option><option value="8">8 GB</option><option value="16">16 GB</option>
+                    <option value="32">32 GB</option><option value="64">64 GB</option><option value="128">128 GB</option>
+                  </select>
+                </label>
+                <label><span data-i18n="specs.vram">Graphics card memory</span>
+                  <select id="pcVram">
+                    <option value="0">No graphics card</option><option value="4">4 GB</option><option value="6">6 GB</option>
+                    <option value="8">8 GB</option><option value="12">12 GB</option><option value="16">16 GB</option>
+                    <option value="24">24 GB</option><option value="48">48 GB</option><option value="80">80 GB or more</option>
+                  </select>
+                </label>
+                <label class="opt"><input type="checkbox" id="pcMac"> <span data-i18n="specs.mac">Mac with Apple chip (M1 or newer)</span></label>
+              </div>
+              <p class="specs-help" data-i18n="specs.help">Windows: Settings → System → About shows your RAM; Task Manager → Performance → GPU shows "Dedicated GPU memory". Mac: Apple menu → About This Mac.</p>
+            </details>
+          </div>
+          <div class="finder-q">
+            <span class="qlabel" id="q3Label" data-i18n="finder.q3">3. Is it for a business?</span>
+            <div class="pills" id="fBiz" role="group" aria-labelledby="q3Label"></div>
+          </div>
         </div>
         <h3 class="picks-title" id="fPicksTitle" data-i18n="finder.picks">Our top picks</h3>
         <div id="fPicks" class="grid picks"></div>
-        <button id="fAll" class="ghost" data-i18n="finder.more">See more like these</button>
-      </section>
+        <button type="button" id="fAll" class="btn" data-i18n="finder.more">See more like these</button>
+      </div>
+    </details>
+  </div>
 
-      <div class="resultbar" id="resultsTop">
-        <span id="resultCount" aria-live="polite"></span>
-        <label><span data-i18n="sort">Sort</span>
-          <select id="sort">
-            <option value="recommended" data-i18n="sort.recommended">Recommended</option>
-            <option value="popular" data-i18n="sort.popular">Most popular</option>
-            <option value="name" data-i18n="sort.name">Name A–Z</option>
-          </select>
-        </label>
+  <div class="wrap layout" id="main" tabindex="-1">
+    <aside id="filters" class="filters" aria-labelledby="filtersTitle">
+      <div class="filters-head">
+        <h2 id="filtersTitle" data-i18n="filters">Filters</h2>
+        <button type="button" id="reset" class="btn-text not-mobile" data-i18n="filters.reset">Reset</button>
+        <button type="button" id="filtersClose" class="icon-btn only-mobile" data-i18n-aria="filters.close" aria-label="Close filters">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="filters-body">
+        <section class="fgroup fgroup-pc">
+          <h3 class="fgroup-title" data-i18n="side.computer">Your computer</h3>
+          <div class="pcbox"><span id="pcSummary"></span><button type="button" class="btn-text" id="pcEdit" data-i18n="pc.edit">Edit</button></div>
+          <label class="opt"><input type="checkbox" id="fitsOnly">
+            <span class="opt-text" data-i18n="side.hideTooBig">Hide what's too big</span></label>
+        </section>
+        <details class="fgroup" data-group="cat">
+          <summary><span data-i18n="side.task">Task</span><span class="fsum-n"></span></summary>
+          <div id="categoryList" class="catlist" role="group" data-i18n-aria="side.task" aria-label="Task"></div>
+        </details>
+        <details class="fgroup" data-group="lic" open>
+          <summary><span data-i18n="side.license">License</span><span class="fsum-n"></span></summary>
+          <div id="licenseFilter" role="group" data-i18n-aria="side.license" aria-label="License"></div>
+        </details>
+        <details class="fgroup" data-group="hw" open>
+          <summary><span data-i18n="side.runsOn">Runs on</span><span class="fsum-n"></span></summary>
+          <div id="hardwareFilter" role="group" data-i18n-aria="side.runsOn" aria-label="Runs on"></div>
+        </details>
+        <details class="fgroup" data-group="country">
+          <summary><span data-i18n="side.from">From</span><span class="fsum-n"></span></summary>
+          <select id="country" data-i18n-aria="side.from" aria-label="From"></select>
+        </details>
+        <details class="fgroup" data-group="src">
+          <summary><span data-i18n="side.source">Source</span><span class="fsum-n"></span></summary>
+          <div id="sourceFilter" role="group" data-i18n-aria="side.source" aria-label="Source"></div>
+        </details>
+      </div>
+      <div class="filters-foot only-mobile">
+        <button type="button" id="filtersReset" class="btn" data-i18n="filters.reset">Reset</button>
+        <button type="button" id="filtersApply" class="btn primary"></button>
+      </div>
+    </aside>
+
+    <main class="results-col">
+      <div class="toolbar" id="resultsTop">
+        <div class="toolbar-row">
+          <h2 class="result-count" id="resultCount" aria-live="polite"></h2>
+          <div class="toolbar-actions">
+            <button type="button" id="toggleFilters" class="btn only-mobile" aria-expanded="false" aria-controls="filters">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <span id="toggleFiltersText" data-i18n="filters">Filters</span>
+            </button>
+            <label class="sort"><span data-i18n="sort">Sort</span>
+              <select id="sort">
+                <option value="recommended" data-i18n="sort.recommended">Recommended</option>
+                <option value="popular" data-i18n="sort.popular">Most popular</option>
+                <option value="name" data-i18n="sort.name">Name A–Z</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="active" id="activeFilters" hidden>
+          <span class="active-label" id="activeLabel" data-i18n="active.label">Active filters</span>
+          <ul class="active-list" id="activeList" aria-labelledby="activeLabel"></ul>
+          <button type="button" class="btn-text" id="activeClear" data-i18n="active.clearAll">Clear all</button>
+        </div>
       </div>
       <div id="results" class="grid"></div>
-      <div class="more"><button id="more" class="ghost" hidden></button></div>
+      <div class="more"><button type="button" id="more" class="btn" hidden></button></div>
       <p id="empty" class="empty" hidden data-i18n="empty">Nothing matches. Try fewer filters or a different word.</p>
     </main>
   </div>
 
-  <div id="compareBar" class="comparebar" hidden>
+  <div id="compareBar" class="comparebar" role="region" data-i18n-aria="compare.title" aria-label="Side-by-side" hidden>
     <div class="wrap comparebar-inner">
       <span id="compareList"></span>
       <span id="compareNote" class="notice" role="status"></span>
       <div>
-        <button id="compareClear" class="ghost" data-i18n="compare.clear">Clear</button>
-        <button id="compareOpen" class="primary" data-i18n="compare.open">Compare</button>
+        <button type="button" id="compareClear" class="btn" data-i18n="compare.clear">Clear</button>
+        <button type="button" id="compareOpen" class="btn primary" data-i18n="compare.open">Compare</button>
       </div>
     </div>
   </div>
 
-  <dialog id="compareDialog">
+  <dialog id="compareDialog" aria-labelledby="compareTitle">
     <div class="dialog-head">
-      <h2 data-i18n="compare.title">Side-by-side</h2>
-      <button id="compareClose" class="ghost" data-i18n-aria="close" aria-label="Close">✕</button>
+      <h2 id="compareTitle" data-i18n="compare.title">Side-by-side</h2>
+      <button type="button" id="compareClose" class="icon-btn" data-i18n-aria="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     </div>
     <div class="table-scroll"><table id="compareTable"></table></div>
   </dialog>
@@ -175,12 +217,13 @@
   <dialog id="howtoDialog" aria-labelledby="howtoTitle">
     <div class="dialog-head">
       <h2 id="howtoTitle"></h2>
-      <button id="howtoClose" class="ghost" data-i18n-aria="close" aria-label="Close">✕</button>
+      <button type="button" id="howtoClose" class="icon-btn" data-i18n-aria="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     </div>
     <div class="howto-body" id="howtoBody"></div>
   </dialog>
 
   <section class="wrap foot">
+    <p class="counts" id="counts" data-i18n="loading">Loading catalog…</p>
     <p data-i18n="foot.data">Data from a hand-checked list plus the Hugging Face and GitHub public APIs. Only projects with a declared license are included.
       Licenses are summarized for convenience; always read the actual license before commercial use.</p>
     <p id="generated"></p>
@@ -220,7 +263,7 @@
   <!-- /site-footer -->
 
 
-  <script src="i18n.js?v=82b67f9a19"></script>
-  <script src="app.js?v=744bc88b02"></script>
+  <script src="i18n.js?v=a713571531"></script>
+  <script src="app.js?v=5ef53c9347"></script>
 </body>
 </html>

@@ -205,7 +205,7 @@ def page(e, curated, site_url):
     </header>
     <p class="model-desc" dir="auto">{esc(e.get('description', ''))}</p>
     {fit_html}
-    <div class="facts">{facts_html}</div>
+    <div class="model-facts">{facts_html}</div>
     <p class="model-actions">{''.join(actions)}</p>
     <section aria-labelledby="howtoTitle">
       <h2 id="howtoTitle" class="section-title" data-i18n="model.howto">How to use it</h2>
