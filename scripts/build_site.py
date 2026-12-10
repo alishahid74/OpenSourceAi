@@ -16,6 +16,8 @@ import json
 import re
 from pathlib import Path
 
+import model_pages
+
 ROOT = Path(__file__).resolve().parent.parent
 SITE_URL = "https://alishahid74.github.io/OpenSourceAi/"
 GITHUB = "https://github.com/alishahid74/OpenSourceAi"
@@ -27,7 +29,7 @@ ENGLISH = {"nav.find": "Find AI", "nav.chatShort": "Chat", "nav.tryShort": "Try 
 MARK = ('<svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/>'
         '<path d="M22.6 10.4A8.5 8.5 0 1 0 24.5 16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>'
         '<circle cx="23.2" cy="8.8" r="2.3" fill="#fff"/></svg>')
-KEEP = ("name", "org", "country", "category", "also_in", "tasks", "license", "license_type",
+KEEP = ("name","org", "country", "category", "also_in", "tasks", "license", "license_type",
         "url", "hardware", "description", "source", "downloads", "likes", "stars", "language", "library", "howto", "params")
 
 
@@ -48,11 +50,17 @@ def main():
     items = list(curated.values())
     items += [e for e in catalog["items"] if key(e) not in curated]
     items = [{k: e[k] for k in KEEP if e.get(k) not in (None, "", [])} for e in items]
+    model_files = model_pages.write_pages(items, ROOT, SITE_URL)
+    # Hand-picked entries link to their own page from the catalog.
+    for e in items:
+        if e.get("source") == "curated":
+            e["page"] = f"models/{model_pages.slug(e['name'])}.html"
     out = ROOT / "site" / "catalog.json"
     out.write_text(json.dumps({"stats": catalog["stats"], "items": items}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"wrote {out} ({len(items)} items, {sum('howto' in e for e in items)} with how-to, {out.stat().st_size // 1024} KB)")
-    apply_layout()
-    stamp_assets()
+    print(f"wrote {len(model_files)} model pages in site/models/")
+    apply_layout(model_files)
+    stamp_assets(model_files)
 
 
 def header(active):
@@ -127,27 +135,27 @@ def meta(page, html):
   <!-- /site-meta -->"""
 
 
-def apply_layout():
+def apply_layout(model_files):
     """Fill the <!-- site-... --> markers in every page, so the header, footer and sharing tags stay identical."""
-    for page in [p for p, _ in PAGES] + ["404.html"]:
+    for page in [p for p, _ in PAGES] + ["404.html"] + model_files:
         path = ROOT / "site" / page
         html = path.read_text(encoding="utf-8")
         for name, block in (("site-header", header(page)), ("site-footer", footer()), ("site-meta", meta(page, html))):
             html = re.sub(rf"<!-- {name} -->.*?<!-- /{name} -->", lambda _: block, html, count=1, flags=re.S)
         path.write_text(html, encoding="utf-8")
-    urls = "".join(f"  <url><loc>{SITE_URL}{'' if p == 'index.html' else p}</loc></url>\n" for p, _ in PAGES)
+    urls = "".join(f"  <url><loc>{SITE_URL}{'' if p == 'index.html' else p}</loc></url>\n" for p in [p for p, _ in PAGES] + model_files)
     (ROOT / "site" / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n',
         encoding="utf-8")
     (ROOT / "site" / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n", encoding="utf-8")
 
 
-def stamp_assets():
+def stamp_assets(model_files):
     """Point the pages at their scripts and style.css with ?v=<hash> so browsers fetch new versions after a deploy."""
-    for page in ("index.html", "try.html", "tree.html", "menu.html", "chat.html", "learn.html", "404.html"):
+    for page in ["index.html", "try.html", "tree.html", "menu.html", "chat.html", "learn.html", "404.html"] + model_files:
         path = ROOT / "site" / page
         html = path.read_text(encoding="utf-8")
-        for name in ("i18n.js", "app.js", "try.js", "tree.js", "menu.js", "chat.js", "learn.js", "style.css"):
+        for name in ("i18n.js", "app.js", "try.js", "tree.js", "menu.js", "chat.js", "learn.js", "model.js", "style.css"):
             digest = hashlib.sha256((ROOT / "site" / name).read_bytes()).hexdigest()[:10]
             html = re.sub(rf'"{re.escape(name)}(\?v=[0-9a-f]+)?"', f'"{name}?v={digest}"', html)
         path.write_text(html, encoding="utf-8")

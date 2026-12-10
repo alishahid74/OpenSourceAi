@@ -34,6 +34,11 @@ let store = "cache";
 try { if (localStorage.getItem(STORE_KEY) === "indexeddb") store = "indexeddb"; } catch { /* storage unavailable */ }
 
 try { chosen = MODELS.find((m) => m.id === localStorage.getItem(MODEL_KEY)) || chosen; } catch { /* storage unavailable */ }
+// Model pages link here with ?model=qwen, llama or smol to pick that model.
+{
+  const asked = { qwen: MODELS[0], llama: MODELS[1], smol: MODELS[3] }[new URLSearchParams(location.search).get("model")];
+  if (asked) chosen = asked;
+}
 
 async function checkSupport() {
   try {

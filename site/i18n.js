@@ -2709,6 +2709,99 @@ const LEARN_STRINGS = {
 };
 for (const [code, dict] of Object.entries(LEARN_STRINGS)) Object.assign(STRINGS[code], dict);
 
+// Labels for the model pages (site/models/*.html). Descriptions and setup steps there stay in English.
+const MODEL_STRINGS = {
+  en: {
+    "model.crumbs": "You are here", "model.needs": "Needs", "model.change": "Change computer", "model.params": "{n} parameters",
+    "model.fit.good": "Runs well on your computer", "model.fit.slow": "Runs slowly on your computer",
+    "model.fit.slowGpu": "Very slow on your computer without a graphics card", "model.fit.no": "Too big for your computer",
+    "model.license": "License", "model.business": "Business use", "model.size": "Size", "model.memory": "Memory needed",
+    "model.country": "Made in", "model.tasks": "Good for",
+    "model.biz.permissive": "Allowed", "model.biz.copyleft": "Allowed, share changes", "model.biz.restricted-open-weight": "Allowed, with conditions",
+    "model.biz.non-commercial": "Not allowed", "model.biz.custom": "Check the license",
+    "model.try": "Try it in your browser", "model.chat": "Chat with it now", "model.tree": "See its family tree", "model.project": "Project page",
+    "model.howto": "How to use it", "model.similar": "Similar projects",
+  },
+  es: {
+    "model.crumbs": "Estás aquí", "model.needs": "Necesita", "model.change": "Cambiar computadora", "model.params": "{n} parámetros",
+    "model.fit.good": "Funciona bien en tu computadora", "model.fit.slow": "Funciona lento en tu computadora",
+    "model.fit.slowGpu": "Muy lento en tu computadora sin tarjeta gráfica", "model.fit.no": "Demasiado grande para tu computadora",
+    "model.license": "Licencia", "model.business": "Uso comercial", "model.size": "Tamaño", "model.memory": "Memoria necesaria",
+    "model.country": "Hecho en", "model.tasks": "Sirve para",
+    "model.biz.permissive": "Permitido", "model.biz.copyleft": "Permitido, compartiendo los cambios", "model.biz.restricted-open-weight": "Permitido, con condiciones",
+    "model.biz.non-commercial": "No permitido", "model.biz.custom": "Revisa la licencia",
+    "model.try": "Pruébalo en tu navegador", "model.chat": "Chatea con él ahora", "model.tree": "Ver su árbol genealógico", "model.project": "Página del proyecto",
+    "model.howto": "Cómo usarlo", "model.similar": "Proyectos similares",
+  },
+  fr: {
+    "model.crumbs": "Vous êtes ici", "model.needs": "Nécessite", "model.change": "Changer d'ordinateur", "model.params": "{n} paramètres",
+    "model.fit.good": "Fonctionne bien sur votre ordinateur", "model.fit.slow": "Fonctionne lentement sur votre ordinateur",
+    "model.fit.slowGpu": "Très lent sur votre ordinateur sans carte graphique", "model.fit.no": "Trop gros pour votre ordinateur",
+    "model.license": "Licence", "model.business": "Usage commercial", "model.size": "Taille", "model.memory": "Mémoire nécessaire",
+    "model.country": "Origine", "model.tasks": "Idéal pour",
+    "model.biz.permissive": "Autorisé", "model.biz.copyleft": "Autorisé, en partageant les modifications", "model.biz.restricted-open-weight": "Autorisé, sous conditions",
+    "model.biz.non-commercial": "Non autorisé", "model.biz.custom": "Vérifiez la licence",
+    "model.try": "L'essayer dans le navigateur", "model.chat": "Discuter avec lui", "model.tree": "Voir son arbre généalogique", "model.project": "Page du projet",
+    "model.howto": "Comment l'utiliser", "model.similar": "Projets similaires",
+  },
+  pt: {
+    "model.crumbs": "Você está aqui", "model.needs": "Precisa de", "model.change": "Mudar computador", "model.params": "{n} parâmetros",
+    "model.fit.good": "Roda bem no seu computador", "model.fit.slow": "Roda devagar no seu computador",
+    "model.fit.slowGpu": "Muito lento no seu computador sem placa de vídeo", "model.fit.no": "Grande demais para o seu computador",
+    "model.license": "Licença", "model.business": "Uso comercial", "model.size": "Tamanho", "model.memory": "Memória necessária",
+    "model.country": "Feito em", "model.tasks": "Bom para",
+    "model.biz.permissive": "Permitido", "model.biz.copyleft": "Permitido, compartilhando as mudanças", "model.biz.restricted-open-weight": "Permitido, com condições",
+    "model.biz.non-commercial": "Não permitido", "model.biz.custom": "Confira a licença",
+    "model.try": "Teste no seu navegador", "model.chat": "Converse com ele agora", "model.tree": "Ver a árvore genealógica", "model.project": "Página do projeto",
+    "model.howto": "Como usar", "model.similar": "Projetos parecidos",
+  },
+  ar: {
+    "model.crumbs": "أنت هنا", "model.needs": "يحتاج", "model.change": "تغيير الحاسوب", "model.params": "{n} معامل",
+    "model.fit.good": "يعمل جيدًا على حاسوبك", "model.fit.slow": "يعمل ببطء على حاسوبك",
+    "model.fit.slowGpu": "بطيء جدًا على حاسوبك بدون بطاقة رسوميات", "model.fit.no": "أكبر من قدرة حاسوبك",
+    "model.license": "الترخيص", "model.business": "الاستخدام التجاري", "model.size": "الحجم", "model.memory": "الذاكرة المطلوبة",
+    "model.country": "بلد المنشأ", "model.tasks": "مناسب لـ",
+    "model.biz.permissive": "مسموح", "model.biz.copyleft": "مسموح، مع مشاركة التعديلات", "model.biz.restricted-open-weight": "مسموح، بشروط",
+    "model.biz.non-commercial": "غير مسموح", "model.biz.custom": "راجع الترخيص",
+    "model.try": "جرّبه في متصفحك", "model.chat": "تحدّث معه الآن", "model.tree": "شاهد شجرة عائلته", "model.project": "صفحة المشروع",
+    "model.howto": "طريقة الاستخدام", "model.similar": "مشاريع مشابهة",
+  },
+  ur: {
+    "model.crumbs": "آپ یہاں ہیں", "model.needs": "ضرورت", "model.change": "کمپیوٹر بدلیں", "model.params": "{n} پیرامیٹرز",
+    "model.fit.good": "آپ کے کمپیوٹر پر اچھا چلے گا", "model.fit.slow": "آپ کے کمپیوٹر پر آہستہ چلے گا",
+    "model.fit.slowGpu": "گرافکس کارڈ کے بغیر آپ کے کمپیوٹر پر بہت آہستہ چلے گا", "model.fit.no": "آپ کے کمپیوٹر کے لیے بہت بڑا ہے",
+    "model.license": "لائسنس", "model.business": "کاروباری استعمال", "model.size": "سائز", "model.memory": "درکار میموری",
+    "model.country": "کہاں بنا", "model.tasks": "کس کام کا",
+    "model.biz.permissive": "اجازت ہے", "model.biz.copyleft": "اجازت ہے، تبدیلیاں شیئر کرنی ہوں گی", "model.biz.restricted-open-weight": "اجازت ہے، شرائط کے ساتھ",
+    "model.biz.non-commercial": "اجازت نہیں", "model.biz.custom": "لائسنس دیکھیں",
+    "model.try": "اپنے براؤزر میں آزمائیں", "model.chat": "ابھی اس سے بات کریں", "model.tree": "اس کا خاندانی شجرہ دیکھیں", "model.project": "پروجیکٹ کا صفحہ",
+    "model.howto": "استعمال کا طریقہ", "model.similar": "ملتے جلتے پروجیکٹ",
+  },
+  hi: {
+    "model.crumbs": "आप यहाँ हैं", "model.needs": "ज़रूरत", "model.change": "कंप्यूटर बदलें", "model.params": "{n} पैरामीटर",
+    "model.fit.good": "आपके कंप्यूटर पर अच्छा चलेगा", "model.fit.slow": "आपके कंप्यूटर पर धीरे चलेगा",
+    "model.fit.slowGpu": "ग्राफ़िक्स कार्ड के बिना आपके कंप्यूटर पर बहुत धीरे चलेगा", "model.fit.no": "आपके कंप्यूटर के लिए बहुत बड़ा है",
+    "model.license": "लाइसेंस", "model.business": "व्यावसायिक उपयोग", "model.size": "आकार", "model.memory": "ज़रूरी मेमोरी",
+    "model.country": "कहाँ बना", "model.tasks": "किस काम का",
+    "model.biz.permissive": "अनुमति है", "model.biz.copyleft": "अनुमति है, बदलाव साझा करने होंगे", "model.biz.restricted-open-weight": "अनुमति है, शर्तों के साथ",
+    "model.biz.non-commercial": "अनुमति नहीं", "model.biz.custom": "लाइसेंस देखें",
+    "model.try": "अपने ब्राउज़र में आज़माएँ", "model.chat": "अभी इससे चैट करें", "model.tree": "इसका परिवार वृक्ष देखें", "model.project": "प्रोजेक्ट पेज",
+    "model.howto": "इस्तेमाल कैसे करें", "model.similar": "मिलते-जुलते प्रोजेक्ट",
+  },
+  zh: {
+    "model.crumbs": "当前位置", "model.needs": "需要", "model.change": "更换电脑", "model.params": "{n} 参数",
+    "model.fit.good": "在你的电脑上运行流畅", "model.fit.slow": "在你的电脑上运行较慢",
+    "model.fit.slowGpu": "没有显卡时在你的电脑上非常慢", "model.fit.no": "对你的电脑来说太大",
+    "model.license": "许可证", "model.business": "商业用途", "model.size": "规模", "model.memory": "所需内存",
+    "model.country": "来自", "model.tasks": "适用于",
+    "model.biz.permissive": "允许", "model.biz.copyleft": "允许，但须分享修改", "model.biz.restricted-open-weight": "允许，但有条件",
+    "model.biz.non-commercial": "不允许", "model.biz.custom": "请查看许可证",
+    "model.try": "在浏览器中试用", "model.chat": "现在就和它聊天", "model.tree": "查看它的家族树", "model.project": "项目主页",
+    "model.howto": "使用方法", "model.similar": "类似项目",
+  },
+};
+for (const [code, dict] of Object.entries(MODEL_STRINGS)) Object.assign(STRINGS[code], dict);
+
 let LANG = "en";
 
 function detectLang() {

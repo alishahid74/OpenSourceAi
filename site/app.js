@@ -118,7 +118,9 @@ function card(e, withCompare = true) {
   return `<article class="card${e.source === "curated" ? " featured" : ""}">
     <div class="card-head">
       <div>
-        <h3><a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.name)}</a></h3>
+        <h3>${e.page
+          ? `<a href="${esc(e.page)}?lang=${LANG}">${esc(e.name)}</a>`
+          : `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.name)}</a>`}</h3>
         <div class="org">${esc(e.org)}${e.country ? " · " + esc(e.country) : ""}</div>
       </div>
       ${e.source === "curated" ? `<span class="tag pick" title="${esc(t("card.pickTitle"))}">${esc(t("card.pick"))}</span>` : ""}

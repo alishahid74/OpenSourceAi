@@ -86,6 +86,10 @@ A static search & compare page: plain HTML, CSS and JavaScript with no build too
 - **Your computer's AI menu** (`site/menu.html`, `site/menu.js`): the finder's best pick for every task on one computer,
   with "How to use" steps and two alternatives. It guesses the computer from the browser (or uses the visitor's saved
   settings), can be printed or saved as a PDF, and can be shared as a link (`?ram=32&vram=12&mac=0&biz=1`).
+- **A page for each hand-picked entry** (`site/models/<name>.html`, `site/model.js`): `scripts/model_pages.py` writes one
+  page per entry in `data/curated.json` with its license, size, setup steps and similar projects, as plain HTML that search
+  engines can read. `model.js` adds the "will it run on my computer?" check (using the visitor's saved computer) and
+  translates the labels. The pages are rebuilt by `scripts/build_site.py` and listed in the sitemap; catalog cards link to them.
 - **Shared header and footer**: every page gets the same header (logo, menu, language picker), footer and link-preview
   tags from `scripts/build_site.py`, which fills the `<!-- site-header -->`, `<!-- site-footer -->` and `<!-- site-meta -->`
   markers. To add a page, add it to `PAGES` there and give it those markers. The build also writes `sitemap.xml` and `robots.txt`.
